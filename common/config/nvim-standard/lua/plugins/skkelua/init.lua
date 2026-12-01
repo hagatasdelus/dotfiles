@@ -80,23 +80,6 @@ return {
             local skkelua = require("skkelua")
             skkelua.setup(opts)
             skkelua.initialize()
-
-            -- skkelua maps <Tab> to a literal tab in direct mode. Leave Tab
-            -- to Neovim so goda-cmp handles the popup during conversion.
-            vim.api.nvim_create_autocmd("User", {
-                group = vim.api.nvim_create_augroup("config.skkelua.keys", { clear = true }),
-                pattern = "skkelua-enable-pre",
-                callback = function()
-                    local keys = vim.tbl_filter(function(key)
-                        return not vim.tbl_contains({ "<tab>", "<s-tab>" }, key:lower())
-                    end, skkelua.get_default_mapped_keys())
-                    skkelua.config({ mappedKeys = keys })
-                end,
-            })
-
-            -- skkelua reads the selected item from complete_info(). Patch in
-            -- the pum.vim selection so dictionary registration is detected.
-            require("plugins.goda.skkelua").setup()
         end,
     },
     { "https://github.com/skk-dev/dict", lazy = true },
