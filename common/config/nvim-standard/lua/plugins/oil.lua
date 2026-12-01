@@ -87,6 +87,5 @@ return {
     end,
     config = function(_, opts)
         require("oil").setup(opts)
-        require("oil-git-status").setup()
     end,
 }
