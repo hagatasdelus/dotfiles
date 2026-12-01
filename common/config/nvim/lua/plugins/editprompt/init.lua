@@ -3,8 +3,8 @@ local helpers = require("plugins.editprompt.helpers")
 local editprompt_group = vim.api.nvim_create_augroup("Editprompt", { clear = true })
 
 vim.api.nvim_create_autocmd("BufReadPost", {
-    group = vim.api.nvim_create_augroup("HerdrScrollback", { clear = true }),
-    pattern = "*/herdr-scrollback-*.txt",
+    group = vim.api.nvim_create_augroup("EditpromptScrollback", { clear = true }),
+    pattern = { "*/herdr-scrollback-*.txt", "*/rex-scrollback-*.txt" },
     callback = function(ev)
         require("plugins.editprompt.scrollback").setup_scrollback_buffer(ev.buf)
     end,

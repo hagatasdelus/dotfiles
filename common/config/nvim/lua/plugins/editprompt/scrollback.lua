@@ -1,5 +1,7 @@
 local M = {}
 
+local helpers = require("plugins.editprompt.helpers")
+
 ---Resolve target pane ID from env or buffer filename
 ---@param bufnr integer
 ---@return string|nil
@@ -7,6 +9,9 @@ local function get_target_pane(bufnr)
     local target = vim.env.EDITPROMPT_TARGET_PANE
     if target and target ~= "" then
         return target
+    end
+    if helpers.get_mux() == "rex" then
+        return nil
     end
     target = vim.env.HERDR_ACTIVE_PANE_ID
     if target and target ~= "" then
@@ -25,7 +30,7 @@ end
 ---@param bufnr integer
 local function send_collect(yanked_text, bufnr)
     local target = get_target_pane(bufnr)
-    local args = { "editprompt", "collect", "--mux", "herdr" }
+    local args = { "editprompt", "collect", "--mux", helpers.get_mux() }
     if target and target ~= "" then
         table.insert(args, "--target-pane")
         table.insert(args, target)

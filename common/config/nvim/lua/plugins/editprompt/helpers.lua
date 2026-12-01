@@ -144,12 +144,32 @@ function M.handle_cr(bufnr)
     return ""
 end
 
+---Resolve the multiplexer editprompt should talk to
+---@return string
+function M.get_mux()
+    local mux = vim.env.EDITPROMPT_MUX
+    if mux and mux ~= "" then
+        return mux
+    end
+
+    local rex_block = vim.env.REX_BLOCK
+    if rex_block and rex_block ~= "" then
+        return "rex"
+    end
+
+    return "herdr"
+end
+
 ---Get target pane ID for editprompt CLI operations (Target Pane, NOT Editor Pane)
 ---@return string|nil
 local function get_target_pane_id()
     local env_target = vim.env.EDITPROMPT_TARGET_PANE
     if env_target and env_target ~= "" then
         return env_target
+    end
+
+    if M.get_mux() == "rex" then
+        return nil
     end
 
     local current_pane = vim.env.HERDR_PANE_ID
@@ -232,7 +252,8 @@ local function restore_quote_blocks(blocks, on_complete)
     end
 
     local combined = table.concat(blocks, "\n\n")
-    local args = { "editprompt", "collect", "--mux", "herdr", "--target-pane", target, "--no-quote", "--", combined }
+    local args =
+        { "editprompt", "collect", "--mux", M.get_mux(), "--target-pane", target, "--no-quote", "--", combined }
 
     vim.system(args, { text = true }, function(result)
         vim.schedule(function()
