@@ -12,7 +12,7 @@ return {
                     light = "lotus",
                 },
                 compile = false,
-                transparent = true,
+                transparent = false,
                 dimInactive = false,
                 colors = {
                     theme = {
