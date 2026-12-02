@@ -156,9 +156,6 @@ private enum LayoutCLI {
         do {
             try process.run()
             process.waitUntilExit()
-            if process.terminationStatus != 0 {
-                log("keyboard-layout \(arguments.joined(separator: " ")) failed (status \(process.terminationStatus))")
-            }
             return process.terminationStatus
         } catch {
             log("cannot start keyboard-layout: \(error.localizedDescription)")
@@ -177,6 +174,7 @@ private final class Watcher {
     private let queue = DispatchQueue(label: "local.keyboard-layout.watcher")
     private var lastFingerprint = ""
     private var lastExitCode: Int32 = 0
+    private var lastFailureStatus: Int32 = 0
 
     private init() {}
 
@@ -238,7 +236,7 @@ private final class Watcher {
 
         // Once at startup, then periodically to catch missed events (BT, sleep)
         lastFingerprint = fingerprint()
-        lastExitCode = LayoutCLI.run(arguments: ["sync", "--source", "startup"])
+        lastExitCode = runCLI(["sync", "--source", "startup"])
 
         let timer = Timer(timeInterval: reconcileSeconds(), repeats: true) { _ in
             self.reconcile()
@@ -288,7 +286,18 @@ private final class Watcher {
         }
 
         lastFingerprint = current
-        lastExitCode = LayoutCLI.run(arguments: ["sync", "--source", "reconcile"])
+        lastExitCode = runCLI(["sync", "--source", "reconcile"])
+    }
+
+    /** A failing CLI is retried every reconcile, so only log when its status changes */
+    @discardableResult
+    private func runCLI(_ arguments: [String]) -> Int32 {
+        let status = LayoutCLI.run(arguments: arguments)
+        if status != 0, status != lastFailureStatus {
+            log("keyboard-layout \(arguments.joined(separator: " ")) failed (status \(status))")
+        }
+        lastFailureStatus = status
+        return status
     }
 
     private func keyboardMatchingDictionary() -> NSMutableDictionary {
@@ -367,7 +376,7 @@ private final class Watcher {
 
             log("\(kind): \(hint ?? "unknown")")
             self.recordFingerprint()
-            self.lastExitCode = LayoutCLI.run(arguments: arguments)
+            self.lastExitCode = self.runCLI(arguments)
         }
     }
 }

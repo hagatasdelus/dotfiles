@@ -581,12 +581,35 @@ export async function applyResolved(
         return { state: next, changed: true };
     }
 
+    const failure = karabinerFailure(next);
+    if (failure !== null && state?.adapters.karabiner !== karabiner) {
+        console.error(`keyboard-layout: ${failure}`);
+    }
+
     const changed = state === null || stateFingerprint(state) !== stateFingerprint(next);
     if (changed) {
         await writeState(resolved, target, source, { karabiner, macskk });
     }
 
     return { state: next, changed };
+}
+
+/** Why the Karabiner profile was left untouched, or null when it was applied */
+export function karabinerFailure(state: StateFile): string | null {
+    if (state.adapters.karabiner === 'missing') {
+        return `karabiner_cli not found: ${paths().karabinerCli}`;
+    }
+    if (state.adapters.karabiner === 'failed') {
+        return `cannot select Karabiner profile "${state.karabiner_profile}"`;
+    }
+    return null;
+}
+
+/** The daemon retries when the CLI exits non-zero */
+function setExitCode(state: StateFile): void {
+    if (karabinerFailure(state) !== null) {
+        process.exitCode = 1;
+    }
 }
 
 function report(state: StateFile, changed: boolean, dryRun: boolean, message: string): void {
@@ -598,6 +621,11 @@ function report(state: StateFile, changed: boolean, dryRun: boolean, message: st
     if (!changed) {
         console.log(`no change: ${state.layout}`);
         return;
+    }
+
+    const failure = karabinerFailure(state);
+    if (failure !== null) {
+        notify(failure);
     }
 
     if (state.unregistered_devices.length > 0) {
@@ -743,6 +771,7 @@ async function syncCommand(options: Options): Promise<void> {
     const config = loadConfig();
     const resolved = resolveState(config, listDevices(), currentState(), options.event, options.hint);
     const { state, changed } = await applyResolved(config, resolved, options.source, options.dryRun);
+    setExitCode(state);
 
     if (options.json) {
         console.log(JSON.stringify(state, null, 2));
@@ -756,6 +785,7 @@ async function pinCommand(config: Config, layout: string, options: Options): Pro
     const resolved = resolveState(config, listDevices(), currentState(), options.event, options.hint);
     const pinned: Resolved = { ...resolved, layout, mode: 'pinned', layout_source: 'pinned' };
     const { state, changed } = await applyResolved(config, pinned, options.source, options.dryRun);
+    setExitCode(state);
 
     if (options.json) {
         console.log(JSON.stringify(state, null, 2));
@@ -794,6 +824,7 @@ async function autoCommand(options: Options): Promise<void> {
     const resolved = resolveState(config, listDevices(), forced, options.event, options.hint);
 
     const { state, changed } = await applyResolved(config, resolved, options.source, options.dryRun);
+    setExitCode(state);
 
     if (options.json) {
         console.log(JSON.stringify(state, null, 2));
@@ -868,6 +899,12 @@ async function selectCommand(options: Options): Promise<void> {
             macskk: next.macskk_key_binding_set,
             azik: next.azik_layout,
         }, options.source, next.adapters);
+    }
+
+    setExitCode(next);
+    const failure = karabinerFailure(next);
+    if (failure !== null) {
+        console.error(`keyboard-layout: ${failure}`);
     }
 
     notify(`Karabiner profile: ${choice}`);
