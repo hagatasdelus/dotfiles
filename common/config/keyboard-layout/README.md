@@ -114,6 +114,15 @@ karabiner_cli --list-connected-devices
 起動理由（`source`）と時刻を除いたフィンガープリントで行うので、デーモの定期実行
 （reconcile）では何も出ない。コンソールには `no change: <layout>` とだけ出る。
 
+macSKK のキーバインドセットは、state.json に記録された値と一致している間は触らない。
+macSKK の設定はアプリコンテナ内にあり、毎回アクセスすると macOS の確認ダイアログを
+誘発して同期が止まるため、切り替えが必要なときだけ `macskk-keybinding.sh` を実行する。
+
+Karabiner への適用に失敗した場合（`karabiner_cli` が見つからない、`--select-profile`
+が失敗するなど）は、失敗が始まったときに stderr と通知で知らせ、CLI を非ゼロ終了させる。
+デーモは失敗中、デバイス一覧が変わらなくても reconcile のたびに再試行する（同じ内容の
+ログは繰り返さない）。
+
 | きっかけ | 通知 |
 | --- | --- |
 | デバイス着脱でレイアウトが変わった | 出る |
