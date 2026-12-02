@@ -9,7 +9,7 @@ alias ll='ls -l'
 # Custom shell scripts & tools
 alias b2a='sh $HOME/bin/b2a.sh'
 alias auth='sh $HOME/bin/auth.sh'
-alias karabiner_cli="/Library/Application\ Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+alias karabiner_cli="/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
 alias arto='/Applications/Arto.app/Contents/MacOS/arto'
 alias notify='sh $HOME/.scripts/notification.sh'
 alias java_home-v='sh $HOME/.scripts/java_home-v.sh'

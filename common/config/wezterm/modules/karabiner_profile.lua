@@ -2,7 +2,7 @@ local wezterm = require("wezterm")
 local act = wezterm.action
 local M = {}
 
-local KARABINER_CLI = "/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+local KARABINER_CLI = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
 local MACSKK_KEYBINDING_SCRIPT = os.getenv("HOME")
     .. "/ghq/github.com/hagatasdelus/dotfiles/scripts/macskk-keybinding.sh"
 local PROFILE_TO_KEYBINDING = {

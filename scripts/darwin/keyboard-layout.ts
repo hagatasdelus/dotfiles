@@ -188,7 +188,7 @@ function paths(): Paths {
             process.env.KEYBOARD_LAYOUT_WATCHER ?? join(dotfiles, 'scripts/darwin/bin/keyboard-watcher'),
         karabinerCli:
             process.env.KARABINER_CLI ??
-            '/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli',
+            '/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli',
         macskkScript: process.env.MACSKK_SCRIPT ?? join(dotfiles, 'scripts/darwin/macskk-keybinding.sh'),
     };
 }
