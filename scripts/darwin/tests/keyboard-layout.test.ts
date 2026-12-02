@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
   applyResolved,
   currentState,
+  karabinerFailure,
   listDevices,
   loadConfig,
   resolveState,
@@ -336,6 +337,26 @@ describe('config files', () => {
     expect(second.changed).toBe(false);
   });
 
+  test('macSKK is not touched when the stored state already matches', async () => {
+    const resolved: Resolved = {
+      layout: 'US',
+      mode: 'auto',
+      layout_source: 'rule',
+      matched_device: null,
+      device_history: [],
+      unregistered_devices: [],
+    };
+
+    await applyResolved(await loadConfig(), resolved, 'startup', false);
+
+    writeFileSync(process.env.MACSKK_SCRIPT!, '#!/bin/sh\nexit 1\n');
+    chmodSync(process.env.MACSKK_SCRIPT!, 0o755);
+
+    const { state: next } = await applyResolved(await loadConfig(), resolved, 'reconcile', false);
+
+    expect(next.adapters.macskk).toBe('ok');
+  });
+
   test('a changed adapter status is rewritten', async () => {
     const resolved = {
       layout: 'US',
@@ -363,6 +384,40 @@ describe('config files', () => {
     expect(changed).toBe(true); // matched_device is null, so the real device data differs
   });
 
+  test('a missing karabiner_cli exits non-zero so the daemon retries', () => {
+    process.env.KARABINER_CLI = join(root, 'missing-karabiner_cli');
+    const watcher = join(root, 'keyboard-watcher');
+    writeFileSync(watcher, '#!/bin/sh\nprintf \'{"devices":[]}\\n\'\n');
+    chmodSync(watcher, 0o755);
+    process.env.KEYBOARD_LAYOUT_WATCHER = watcher;
+
+    writeFileSync(
+      join(root, 'state', 'keyboard-layout', 'state.json'),
+      JSON.stringify({
+        version: 1,
+        layout: 'JIS',
+        mode: 'auto',
+        layout_source: 'default',
+        matched_device: null,
+        device_history: [],
+        unregistered_devices: [],
+        karabiner_profile: 'JIS',
+        macskk_key_binding_set: 'AZIK_JIS',
+        azik_layout: 'jis',
+        source: 'reconcile',
+        adapters: { karabiner: 'missing', macskk: 'ok' },
+        updated_at: '2026-10-14T00:00:00.000Z',
+      }),
+    );
+
+    const result = Bun.spawnSync(
+      [process.execPath, join(import.meta.dir, '..', 'keyboard-layout.ts'), 'sync', '--source', 'reconcile'],
+      { env: { ...process.env } as Record<string, string>, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' },
+    );
+
+    expect(result.exitCode).toBe(1);
+  });
+
   test('an undefined layout keeps the existing macSKK / azik values', async () => {
     writeFileSync(
       join(root, 'state', 'keyboard-layout', 'state.json'),
@@ -388,6 +443,37 @@ describe('config files', () => {
 
     expect(next.macskk_key_binding_set).toBe('AZIK_US');
     expect(next.azik_layout).toBe('us');
+  });
+});
+
+describe('karabinerFailure', () => {
+  const originalCli = process.env.KARABINER_CLI;
+
+  afterEach(() => {
+    restore(process.env, 'KARABINER_CLI', originalCli);
+  });
+
+  test('the default CLI path lives in the app bundle', () => {
+    delete process.env.KARABINER_CLI;
+
+    const failure = karabinerFailure(state({ adapters: { karabiner: 'missing', macskk: 'ok' } }));
+
+    expect(failure).toContain('/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli');
+  });
+
+  test('applied profiles report no failure', () => {
+    expect(karabinerFailure(state({ adapters: { karabiner: 'ok', macskk: 'ok' } }))).toBeNull();
+    expect(
+      karabinerFailure(state({ adapters: { karabiner: 'switched:JIS->US', macskk: 'ok' } })),
+    ).toBeNull();
+  });
+
+  test('a failed switch names the target profile', () => {
+    const failure = karabinerFailure(
+      state({ karabiner_profile: 'JIS', adapters: { karabiner: 'failed', macskk: 'ok' } }),
+    );
+
+    expect(failure).toContain('JIS');
   });
 });
 
