@@ -557,8 +557,14 @@ export async function applyResolved(
         azik: setting?.azik_layout ?? state?.azik_layout ?? 'us',
     };
 
+    // macSKK's preferences live in its app container, so only touch them on a change
+    const macskkApplied =
+        state !== null &&
+        state.macskk_key_binding_set === target.macskk &&
+        state.adapters.macskk === 'ok';
+
     const karabiner = dryRun ? 'dry-run' : applyKarabiner(target.profile);
-    const macskk = dryRun ? 'dry-run' : applyMacskk(target.macskk);
+    const macskk = dryRun ? 'dry-run' : macskkApplied ? 'ok' : applyMacskk(target.macskk);
 
     const next: StateFile = {
         version: 1,
