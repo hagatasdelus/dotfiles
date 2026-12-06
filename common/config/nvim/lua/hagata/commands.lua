@@ -52,15 +52,6 @@ vim.api.nvim_create_user_command("Restart", function()
     vim.cmd(string.format("mksession! %s | :restart +xa source %s", session_file, session_file))
 end, { desc = "Restart current Neovim session" })
 
-local function open_url(url)
-    local function supports_kitty_graphics()
-        if vim.env.ALACRITTY_WINDOW_ID then
-            return false
-        end
-        return not (vim.env.TERM or ""):find("alacritty")
-    end
-end
-
 vim.api.nvim_create_user_command("OpenUrl", function(opts)
     local function get_repo_from_cwd()
         local cwd = vim.fs.normalize(vim.fn.getcwd())
