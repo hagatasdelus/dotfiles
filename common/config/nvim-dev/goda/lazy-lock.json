@@ -1,0 +1,6 @@
+{
+  "goda-cmp.vim": { "branch": "main", "commit": "51dc7eac1ac7e6361be194392b4611a6a6a34ec0" },
+  "goda.vim": { "branch": "main", "commit": "57fe2764bfc56830b826928cfb821e48206a2649" },
+  "lazy.nvim": { "branch": "main", "commit": "85c7ff3711b730b4030d03144f6db6375044ae82" },
+  "pum.vim": { "branch": "main", "commit": "5e8d57ca472e8b0cf08a1428233320dd1e1376a2" }
+}
