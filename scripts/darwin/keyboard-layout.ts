@@ -143,14 +143,18 @@ function die(message: string): never {
     process.exit(1);
 }
 
-function run(command: string[], input?: string) {
+/** karabiner_cli can deadlock on exit (run-loop join); never wait on it forever */
+export const COMMAND_TIMEOUT_MS = 10_000;
+
+export function run(command: string[], input?: string, timeoutMs = COMMAND_TIMEOUT_MS) {
     const result = Bun.spawnSync(command, {
         stdin: input === undefined ? 'ignore' : 'pipe',
         stdout: 'pipe',
         stderr: 'pipe',
+        timeout: timeoutMs,
     });
     return {
-        code: result.exitCode,
+        code: result.exitCode ?? 1,
         stdout: result.stdout ? new TextDecoder().decode(result.stdout) : '',
         stderr: result.stderr ? new TextDecoder().decode(result.stderr) : '',
     };
@@ -507,7 +511,8 @@ function applyMacskk(keyBindingSet: string): string {
         return 'missing';
     }
 
-    const result = run([p.macskkScript, keyBindingSet]);
+    // The script reads the macSKK container, which can block on a TCC prompt
+    const result = run([p.macskkScript, keyBindingSet], undefined, 60_000);
     return result.code === 0 ? 'ok' : 'failed';
 }
 
