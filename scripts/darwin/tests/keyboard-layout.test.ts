@@ -10,6 +10,7 @@ import {
   listDevices,
   loadConfig,
   resolveState,
+  run,
   type Config,
   type Device,
   type Resolved,
@@ -474,6 +475,23 @@ describe('karabinerFailure', () => {
     );
 
     expect(failure).toContain('JIS');
+  });
+});
+
+describe('run', () => {
+  test('a hung command is killed at the timeout and reported as failure', () => {
+    const started = Date.now();
+    const result = run(['/bin/sh', '-c', 'sleep 30'], undefined, 200);
+
+    expect(Date.now() - started).toBeLessThan(3000);
+    expect(result.code).toBe(1);
+  });
+
+  test('a fast command returns its output', () => {
+    const result = run(['/bin/sh', '-c', 'printf hello']);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout).toBe('hello');
   });
 });
 
