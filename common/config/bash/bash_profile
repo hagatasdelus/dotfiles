@@ -27,6 +27,7 @@ export CARGOBIN="${HOME}/.cargo/bin"
 export POETRY_PATH="${HOME}/.poetry/bin"
 export BUN_INSTALL="${HOME}/.bun"
 export BUNBIN="${BUN_INSTALL}/bin"
+export DOCKERBIN="${HOME}/.docker/bin"
 export XCODEBIN="/Applications/Xcode.app/Contents/Developer/usr/bin"
 
 ### Homebrew ###
@@ -35,7 +36,7 @@ export HOMEBREW_ARM_BIN="/opt/homebrew/bin"
 export HOMEBREW_NO_EMOJI=1
 export HOMEBREW_FORBIDDEN_FORMULAE="node python python3 pip npm pnpm yarn go"
 
-PATH=${SCRIPTS_PATH}:${BUNBIN}:${GOBIN}:${GOPATH}:${CARGOBIN}:${POETRY_PATH}:${LOCALBIN}:/opt/local/sbin:${SCRIPTS_BIN_PATH}:${CUSTOM_SCRIPTS_PATH}:${PATH}:${XCODEBIN}
+PATH=${SCRIPTS_PATH}:${BUNBIN}:${GOBIN}:${GOPATH}:${CARGOBIN}:${POETRY_PATH}:${LOCALBIN}:/opt/local/sbin:${SCRIPTS_BIN_PATH}:${CUSTOM_SCRIPTS_PATH}:${DOCKERBIN}:${PATH}:${XCODEBIN}
 
 ### Subversion ###
 if [ -d "/opt/subversion" ]; then
@@ -68,6 +69,9 @@ export PATH="${DENO_INSTALL}/bin:$PATH"
 
 ### Mise ###
 export PATH="${HOME}/.local/share/mise/shims:$PATH"
+
+# Vite+ bin (https://viteplus.dev)
+. "/Users/horinakayoshiki/.config/vite-plus/env"
 
 export GHROOT="${HOME}/ghq/github.com"
 

@@ -16,8 +16,8 @@ if [[ -f "${HOME}/.cargo/env" ]]; then
   . "${HOME}/.cargo/env"
 fi
 
-if [[ -f "${HOME}/.vite-plus/env" ]]; then
-  . "${HOME}/.vite-plus/env"
+if [[ -f "${HOME}/.config/vite-plus/env" ]]; then
+  . "${HOME}/.config/vite-plus/env"
 fi
 
 if [[ -f "${HOME}/.zshenv.local" ]]; then
