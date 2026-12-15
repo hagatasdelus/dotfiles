@@ -155,6 +155,12 @@ private enum LayoutCLI {
 
         do {
             try process.run()
+            // Backstop: the CLI enforces its own timeouts, but never block forever
+            DispatchQueue.global().asyncAfter(deadline: .now() + 90) { [process] in
+                if process.isRunning {
+                    process.terminate()
+                }
+            }
             process.waitUntilExit()
             return process.terminationStatus
         } catch {
@@ -172,6 +178,8 @@ private final class Watcher {
     private let lock = NSLock()
     private var generation = 0
     private let queue = DispatchQueue(label: "local.keyboard-layout.watcher")
+    /** CLI runs go here so a slow sync never stalls IOKit callbacks; the state below is only touched on this queue (after the initial assignment in run()) */
+    private let cliQueue = DispatchQueue(label: "local.keyboard-layout.cli")
     private var lastFingerprint = ""
     private var lastExitCode: Int32 = 0
     private var lastFailureStatus: Int32 = 0
@@ -234,9 +242,13 @@ private final class Watcher {
 
         log("watching IOHIDDevice (usage 1/6)")
 
-        // Once at startup, then periodically to catch missed events (BT, sleep)
+        // Once at startup, then periodically to catch missed events (BT, sleep).
+        // The sync runs on cliQueue: blocking here would keep the RunLoop (and
+        // the reconcile timer below) from ever starting.
         lastFingerprint = fingerprint()
-        lastExitCode = runCLI(["sync", "--source", "startup"])
+        cliQueue.async { [self] in
+            self.lastExitCode = self.runCLI(["sync", "--source", "startup"])
+        }
 
         let timer = Timer(timeInterval: reconcileSeconds(), repeats: true) { _ in
             self.reconcile()
@@ -280,13 +292,15 @@ private final class Watcher {
      * so the cost is just enumeration. Retries on an unchanged list if the CLI failed.
      */
     private func reconcile() {
-        let current = fingerprint()
-        if current == lastFingerprint && lastExitCode == 0 {
-            return
-        }
+        cliQueue.async { [self] in
+            let current = self.fingerprint()
+            if current == self.lastFingerprint && self.lastExitCode == 0 {
+                return
+            }
 
-        lastFingerprint = current
-        lastExitCode = runCLI(["sync", "--source", "reconcile"])
+            self.lastFingerprint = current
+            self.lastExitCode = self.runCLI(["sync", "--source", "reconcile"])
+        }
     }
 
     /** A failing CLI is retried every reconcile, so only log when its status changes */
@@ -355,7 +369,8 @@ private final class Watcher {
         let generation = self.generation
         lock.unlock()
 
-        queue.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+        // Not the notification queue: a slow sync must not stall IOKit callbacks
+        cliQueue.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             guard let self else { return }
 
             self.lock.lock()
