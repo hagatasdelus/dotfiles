@@ -3,6 +3,7 @@ node = "latest"
 python = "latest"
 go = "latest"
 lazygit = "latest"
+hk = "2.16.0"
 
 [settings]
 experimental = true
