@@ -72,8 +72,13 @@ rex.bind("ctrl+q>shift+e", scrollback.open)
 rex.bind("ctrl+q>i", editor.open)
 
 local function open_popup(command)
-    local shell = "export PATH=\"" .. support.env.PATH .. "\"; export REX_BIN_DIR=\"" .. support.rex_bin
-        .. "\"; " .. command .. "; rex block close \"$REX_BLOCK\""
+    local shell = 'export PATH="'
+        .. support.env.PATH
+        .. '"; export REX_BIN_DIR="'
+        .. support.rex_bin
+        .. '"; '
+        .. command
+        .. '; rex block close "$REX_BLOCK"'
     rex.session.new_layer({
         bounds = { 0.1, 0.1, 0.8, 0.8 },
         focus = true,
@@ -85,14 +90,22 @@ local function open_popup(command)
     return true
 end
 
-rex.bind("ctrl+q>m", function()
+rex.bind("ctrl+q>m>m", function()
     support.run({ support.scripts_bin .. "/winmax", "maximize" })
     return true
 end)
 
-rex.bind("ctrl+q>shift+m", function()
+rex.bind("ctrl+q>m>shift+m", function()
+    return open_popup(support.scripts_bin .. "/winmax maximize --search")
+end)
+
+rex.bind("ctrl+q>m>r", function()
     support.run({ support.scripts_bin .. "/winmax", "restore" })
     return true
+end)
+
+rex.bind("ctrl+q>m>shift+r", function()
+    return open_popup(support.scripts_bin .. "/winmax restore --search")
 end)
 
 rex.bind("ctrl+q>shift+k", function()
@@ -119,8 +132,9 @@ rex.bind("alt+cmd+d", function(ctx)
             flavor = "com.superlogical.terminal.shell",
             options = {
                 command = {
-                    "/bin/sh", "-c",
-                    "export PATH=\"" .. support.env.PATH .. "\"; exec terminal-browser",
+                    "/bin/sh",
+                    "-c",
+                    'export PATH="' .. support.env.PATH .. '"; exec terminal-browser',
                 },
                 cwd = support.pane_cwd(ctx.block_id),
             },
