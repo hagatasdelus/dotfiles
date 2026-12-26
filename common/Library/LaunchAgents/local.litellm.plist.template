@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Local LiteLLM proxy for OpenCode / Pi.
+  install-litellm.sh substitutes __DOTFILES__ / __HOME__.
+  Secrets are read from __HOME__/.local/share/litellm/litellm.env (outside the repo).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.litellm</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__HOME__/.local/bin/uvx</string>
+        <string>--env-file</string>
+        <string>__HOME__/.local/share/litellm/litellm.env</string>
+        <string>--from</string>
+        <string>litellm[proxy]==1.115.0</string>
+        <string>litellm</string>
+        <string>--config</string>
+        <string>__HOME__/.config/litellm/config.yaml</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>4000</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin:__HOME__/.local/bin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/litellm.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/litellm.log</string>
+</dict>
+</plist>
