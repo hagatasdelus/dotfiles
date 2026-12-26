@@ -71,6 +71,21 @@ rex.bind("resize/right", "pane.resize", { direction = "right" })
 rex.bind("ctrl+q>shift+e", scrollback.open)
 rex.bind("ctrl+q>i", editor.open)
 
+if rex.plugin then
+    rex.bind("ctrl+q>g", function(ctx)
+        rex.session.new_layer({
+            bounds = { 0.12, 0.12, 0.76, 0.72 },
+            focus = true,
+            layout = rex.layout.block({
+                flavor = "com.hagatasdelus.picker.ghq",
+                label = "Repositories",
+                options = { target = ctx.block_id },
+            }),
+        })
+        return true
+    end)
+end
+
 local function open_popup(command)
     local shell = 'export PATH="'
         .. support.env.PATH
