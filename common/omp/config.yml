@@ -1,0 +1,49 @@
+modelRoles:
+  default: llm/deepseek-v4p1-flash:high
+  smol: llm/deepseek-v4p1-flash-ultrafast
+  slow: llm/deepseek-flash-latest:high
+  plan: llm/deepseek-flash-latest:high
+  tiny: "@smol"
+  review: llm/glm-flash-latest:high
+  advisor: "@review"
+  writer: llm/kimi-latest:medium
+  frontend: llm/deepseek-v4p1-flash-ultrafast:high
+  visual: llm/deepseek-v4p1-flash-ultrafast
+  judge: llm/deepseek-flash-latest
+  approval: llm/deepseek-flash-latest
+retry:
+  fallbackChains:
+    judge:
+      - llm/deepseek-v4p1-flash-ultrafast
+      - llm/sakura-deepseek-flash
+defaultThinkingLevel: high
+task:
+  eager: preferred
+  showResolvedModelBadge: true
+  agentModelOverrides:
+    reviewer: "@review"
+    security-reviewer: "@review"
+prewalk:
+  auto: escalate
+  from: "@slow"
+  autoTarget: "@initial"
+  escalateTimeoutMs: 3000
+enabledModels:
+  - llm/auto
+  - llm/deepseek-flash-latest
+  - llm/deepseek-v4p1-flash
+  - llm/deepseek-v4p1-flash-ultrafast
+  - llm/glm-flash-latest
+  - llm/kimi-latest
+  - llm/minimax-latest
+  - llm/sakura-deepseek-flash
+  - github-copilot/gpt-6-luna
+symbolPreset: unicode
+composer:
+  shape: band
+theme:
+  dark: titanium
+  light: light
+setupVersion: 3
+update:
+  auto: true
