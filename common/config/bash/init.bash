@@ -108,6 +108,17 @@ if type deno &>/dev/null; then
     . ${CACHE_PROFILE}/deno.bash
 fi
 
+### rabba ###
+if type rabba &>/dev/null; then
+    function cache::rabba() {
+        rabba init --bind > ${CACHE_PROFILE}/rabba.bash
+    }
+    if [[ ! -f ${CACHE_PROFILE}/rabba.bash ]]; then
+        cache::rabba
+    fi
+    . ${CACHE_PROFILE}/rabba.bash
+fi
+
 ### Starship ###
 # if type starship &>/dev/null; then
 #     function cache::starship() {
@@ -117,15 +128,4 @@ fi
 #         cache::starship
 #     fi
 #     . ${CACHE_PROFILE}/starship.bash
-# fi
-
-### bexar ###
-# if type bexar &>/dev/null; then
-#     function cache::bexar() {
-#         bexar init --bind > ${CACHE_PROFILE}/bexar.bash
-#     }
-#     if [[ ! -f ${CACHE_PROFILE}/bexar.bash ]]; then
-#         cache::bexar
-#     fi
-#     . ${CACHE_PROFILE}/bexar.bash
 # fi
