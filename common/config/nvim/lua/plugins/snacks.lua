@@ -11,9 +11,6 @@ return {
         end
         vim.print = _G.dd
 
-        vim.api.nvim_create_user_command("Lazygit", function()
-            Snacks.lazygit()
-        end, { nargs = 0 })
         vim.api.nvim_create_user_command("Bdelete", function()
             Snacks.bufdelete()
         end, { nargs = 0 })
@@ -163,27 +160,6 @@ return {
             desc = "Zen",
         },
         {
-            "<Leader>lg",
-            function()
-                Snacks.lazygit()
-            end,
-            desc = "Lazygit",
-        },
-        {
-            "<Leader>ll",
-            function()
-                Snacks.lazygit.log()
-            end,
-            desc = "Lazygit Log",
-        },
-        {
-            "<Leader>lk",
-            function()
-                Snacks.lazygit.log_file()
-            end,
-            desc = "Lazygit Log File",
-        },
-        {
             "<Leader>d",
             function()
                 if Snacks.dim.enabled() then
@@ -325,9 +301,6 @@ return {
             enabled = true,
         },
         debug = {
-            enabled = true,
-        },
-        lazygit = {
             enabled = true,
         },
         zen = {

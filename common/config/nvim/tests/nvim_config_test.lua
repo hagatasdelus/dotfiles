@@ -556,6 +556,53 @@ if on_attach then
 end
 
 section("14. plugin specs")
+local neogit_spec = require_or_fail("plugins.neogit")
+if neogit_spec then
+    check("neogit repository", neogit_spec[1], "https://github.com/NeogitOrg/neogit")
+    check("neogit cmd", neogit_spec.cmd, "Neogit")
+    check(
+        "neogit baleia dependency",
+        vim.tbl_contains(neogit_spec.dependencies, "https://github.com/m00qek/baleia.nvim"),
+        true
+    )
+    check("neogit status kind", neogit_spec.opts.kind, "floating")
+    check("neogit status width", neogit_spec.opts.floating.width, 0.97)
+    check("neogit status height", neogit_spec.opts.floating.height, 0.97)
+    check("neogit log_view kind", neogit_spec.opts.log_view.kind, "floating")
+    check("neogit commit_editor kind", neogit_spec.opts.commit_editor.kind, "floating")
+    check_deep("neogit log_pager", neogit_spec.opts.log_pager, { "delta", "--dark", "--paging=never" })
+
+    local neogit_keys = {}
+    for _, key in ipairs(neogit_spec.keys) do
+        neogit_keys[key[1]] = key
+    end
+    check("neogit status key", type(neogit_keys["<Leader>lg"][2]), "function")
+    check("neogit log key", type(neogit_keys["<Leader>ll"][2]), "function")
+    check("neogit log file key", type(neogit_keys["<Leader>lk"][2]), "function")
+
+    local baleia_setup_calls = 0
+    local neogit_setup_options
+    local restore_baleia = save_loaded("baleia", {
+        setup = function()
+            baleia_setup_calls = baleia_setup_calls + 1
+            return {}
+        end,
+    })
+    local restore_neogit = save_loaded("neogit", {
+        setup = function(options)
+            neogit_setup_options = options
+        end,
+    })
+    vim.g.baleia = nil
+    neogit_spec.config(nil, neogit_spec.opts)
+    restore_neogit()
+    restore_baleia()
+    check("baleia.setup calls", baleia_setup_calls, 1)
+    check_true("vim.g.baleia set", vim.g.baleia ~= nil)
+    check_deep("neogit.setup options", neogit_setup_options, neogit_spec.opts)
+    vim.g.baleia = nil
+end
+
 local mason_spec = require_or_fail("plugins.mason")
 if mason_spec then
     check("mason spec count", #mason_spec, 2)
@@ -654,6 +701,7 @@ for _, file in ipairs(lua_files) do
     check_false(relative .. " has is_on_vscode", contents:find("is_on_vscode", 1, true) ~= nil)
     check_false(relative .. " has is_on_mac", contents:find("is_on_mac", 1, true) ~= nil)
     check_false(relative .. " has _G.lambda", contents:find("_G.lambda", 1, true) ~= nil)
+    check_false(relative .. " has lazygit", contents:lower():find("lazygit", 1, true) ~= nil)
 end
 
 print("")
