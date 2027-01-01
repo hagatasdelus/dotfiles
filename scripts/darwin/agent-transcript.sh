@@ -43,6 +43,7 @@ adapter_for() {
     case $1 in
     *opencode*) echo opencode ;;
     pi) echo pi ;;
+    omp) echo omp ;;
     agy | antigravity*) echo antigravity ;;
     esac
 }
