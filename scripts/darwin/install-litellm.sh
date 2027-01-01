@@ -4,7 +4,7 @@
 #   scripts/darwin/install-litellm.sh
 #
 # Secrets live outside the repo in ~/.local/share/litellm/litellm.env (mode 600):
-#   FIREWORKS_API_KEY, SAKURA_API_KEY, LITELLM_MASTER_KEY
+#   LITELLM_MASTER_KEY and the API keys for the configured providers
 # Run this again only if the dotfiles path changes.
 set -euo pipefail
 
@@ -21,7 +21,7 @@ if [[ ! -f $TEMPLATE ]]; then
 fi
 if [[ ! -f $ENV_FILE ]]; then
   echo "error: secrets file not found: $ENV_FILE" >&2
-  echo "create it (mode 600) with FIREWORKS_API_KEY / SAKURA_API_KEY / LITELLM_MASTER_KEY" >&2
+  echo "create it (mode 600) with LITELLM_MASTER_KEY and the provider API keys" >&2
   exit 1
 fi
 
