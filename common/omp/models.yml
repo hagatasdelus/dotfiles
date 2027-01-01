@@ -9,56 +9,38 @@ providers:
       "*":
         imageCountBudget: 20
     models:
-      - id: auto
-        reasoning: true
-        input: [text, image]
-        contextWindow: 1048575
-        maxTokens: 131072
-      - id: deepseek-flash-latest
-        reasoning: true
-        input: [text, image]
-        contextWindow: 1048576
-        maxTokens: 128000
-        tokenizer: deepseek-v3
-        thinking: { mode: effort, efforts: [low, high, max], requiresEffort: false }
-        compat: { reasoningDisableMode: none-effort, supportsDeveloperRole: false }
       - id: deepseek-v4p1-flash
         reasoning: true
         input: [text, image]
         contextWindow: 1048576
-        maxTokens: 131072
+        maxTokens: 393216
         tokenizer: deepseek-v3
         thinking: { mode: effort, efforts: [low, high, max], requiresEffort: false }
         compat: { reasoningDisableMode: none-effort, supportsDeveloperRole: false }
-      - id: deepseek-v4p1-flash-ultrafast
+      - id: deepseek-v4p1-flash-eco
         reasoning: true
-        input: [text, image]
-        contextWindow: 1048576
-        maxTokens: 131072
-        tokenizer: deepseek-v3
-        thinking: { mode: effort, efforts: [low, high, max], requiresEffort: false }
-        compat: { reasoningDisableMode: none-effort, supportsDeveloperRole: false }
-      - id: glm-flash-latest
-        reasoning: true
-        input: [text, image]
+        input: [text]
         contextWindow: 1048576
         maxTokens: 128000
-        tokenizer: glm5
-        thinking: { mode: effort, efforts: [low, high, max] }
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: [high], requiresEffort: true }
         compat: { supportsDeveloperRole: false }
-      - id: kimi-latest
+      - id: kimi-k3p2-flash
+        reasoning: true
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: [high], requiresEffort: true }
+        compat: { reasoningDisableMode: none-effort }
+      - id: kimi-k3p2-flash-eco
         reasoning: true
         input: [text, image]
         contextWindow: 1048576
         maxTokens: 131072
         tokenizer: kimi-k2
-        thinking: { mode: effort, efforts: [low, high, max], requiresEffort: false }
+        thinking: { mode: effort, efforts: [high], requiresEffort: true }
         compat: { reasoningDisableMode: none-effort }
-      - id: minimax-latest
-        reasoning: true
-        input: [text]
-        contextWindow: 512000
-        maxTokens: 131072
       - id: sakura-deepseek-flash
         reasoning: true
         input: [text, image]
