@@ -109,15 +109,16 @@ if type deno &>/dev/null; then
 fi
 
 ### rabba ###
-if type rabba &>/dev/null; then
-    function cache::rabba() {
-        rabba init --bind > ${CACHE_PROFILE}/rabba.bash
-    }
-    if [[ ! -f ${CACHE_PROFILE}/rabba.bash ]]; then
-        cache::rabba
-    fi
-    . ${CACHE_PROFILE}/rabba.bash
-fi
+eval "$(rabba init --bind)"
+# if type rabba &>/dev/null; then
+#     function cache::rabba() {
+#         rabba init --bind > ${CACHE_PROFILE}/rabba.bash
+#     }
+#     if [[ ! -f ${CACHE_PROFILE}/rabba.bash ]]; then
+#         cache::rabba
+#     fi
+#     . ${CACHE_PROFILE}/rabba.bash
+# fi
 
 ### Starship ###
 # if type starship &>/dev/null; then
